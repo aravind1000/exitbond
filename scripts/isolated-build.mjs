@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import {
+  access,
   copyFile,
   lstat,
   mkdir,
@@ -46,6 +47,13 @@ const files = [
   'biome.json',
   '.node-version',
 ];
+const optionalVerificationPaths = [
+  'tests',
+  'vitest.config.ts',
+  'vitest.rollout.config.ts',
+  'playwright.config.ts',
+];
+
 export function rebaseBuildShim(text, source, target) {
   return text
     .replaceAll(source.replaceAll('\\', '/') + '/', target.replaceAll('\\', '/') + '/')
@@ -80,7 +88,18 @@ export async function copyBuildTree(source, target) {
   target = await realpath(target);
   if (source === target || childOf(source, target) || childOf(target, source))
     throw Error('ISOLATED_BUILD_PATH_OVERLAP');
-  const queue = [...roots, ...files];
+  const verificationPaths = await Promise.all(
+    optionalVerificationPaths.map(async (path) => {
+      try {
+        await access(join(source, path));
+        return path;
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        return null;
+      }
+    }),
+  );
+  const queue = [...roots, ...files, ...verificationPaths.filter(Boolean)];
   let copied = 0;
   while (queue.length) {
     const batch = queue.splice(0, 24);
