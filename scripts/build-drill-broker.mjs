@@ -8,7 +8,9 @@ import { runtimeManifest } from '../packages/db/src/runtime-schema.ts';
 
 const directory = resolve('dist/isolated-drill-broker');
 await mkdir(directory, { recursive: true });
-const trustBytes = await readFile('infra/certificates/rds.pem');
+// Git may check out the PEM with CRLF. Verify and package the pinned LF bytes.
+const trustPem = await readFile('infra/certificates/rds.pem', 'utf8');
+const trustBytes = Buffer.from(trustPem.replaceAll('\r\n', '\n'), 'utf8');
 const trustSha256 = createHash('sha256').update(trustBytes).digest('hex');
 if (trustSha256 !== 'e5bb2084ccf45087bda1c9bffdea0eb15ee67f0b91646106e466714f9de3c7e3')
   throw new Error('RDS_TRUST_BUNDLE_PIN_MISMATCH');
@@ -28,7 +30,7 @@ for (const pem of trustRoots) {
     throw new Error('INVALID_OR_EXPIRED_RDS_TRUST_ROOT');
 }
 await mkdir(resolve(directory, 'certificates'), { recursive: true });
-await cp('infra/certificates/rds.pem', resolve(directory, 'certificates/rds.pem'));
+await writeFile(resolve(directory, 'certificates/rds.pem'), trustBytes);
 const result = await build({
   entryPoints: ['apps/worker/src/drill-broker-entry.ts'],
   outfile: resolve(directory, 'handler.mjs'),

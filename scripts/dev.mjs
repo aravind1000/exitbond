@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 if (existsSync('.env')) process.loadEnvFile('.env');
 if (!process.env.DATABASE_URL || !process.env.APP_ENV)
   throw new Error(
-    'Configure .env from .env.example; run database setup/migrations first. No demo identity fallback.',
+    'Set DATABASE_URL and APP_ENV in the environment or a local .env file, then run database setup and migrations.',
   );
 const children = [];
 function start(name, args, extra = {}) {

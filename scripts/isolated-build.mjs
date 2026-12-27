@@ -45,7 +45,6 @@ const files = [
   'pnpm-workspace.yaml',
   'tsconfig.json',
   'biome.json',
-  '.node-version',
 ];
 const optionalVerificationPaths = [
   'tests',
