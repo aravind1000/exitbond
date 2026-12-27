@@ -1,0 +1,2 @@
+# Keep the reviewed public trust-bundle checksum stable across Windows/Linux clones.
+infra/certificates/rds.pem -text

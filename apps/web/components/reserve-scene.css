@@ -1,0 +1,195 @@
+.continuity-scene.continuity-scene--reserve {
+  width: 100%;
+  max-width: 340px;
+  height: 220px;
+  min-height: 220px;
+  margin-inline: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.continuity-scene--reserve .continuity-scene__stage {
+  perspective: 650px;
+  perspective-origin: 50% 45%;
+}
+
+.continuity-scene--reserve .continuity-scene__orbit {
+  width: 240px;
+  height: 160px;
+  left: 50%;
+  top: 48%;
+  translate: -50% -50%;
+  scale: 1;
+}
+
+.reserve-scene__world {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(-12deg) rotateY(-18deg);
+  transform-style: preserve-3d;
+}
+
+.reserve-scene__world::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 13px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  filter: blur(12px);
+  transform: translateZ(-38px);
+}
+
+.reserve-scene__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 126px;
+  height: 126px;
+  margin: -63px;
+  border: 2px solid color-mix(in srgb, var(--accent) 38%, var(--border-subtle));
+  border-radius: 23px;
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--accent) 5%, transparent);
+  transform-style: preserve-3d;
+  animation-duration: 3.4s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+  animation-play-state: paused;
+}
+
+.reserve-scene__ring--one {
+  animation-name: reserve-ring-one;
+}
+
+.reserve-scene__ring--two {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border-subtle));
+  animation-name: reserve-ring-two;
+  animation-duration: 3.5s;
+  animation-delay: 0.2s;
+}
+
+.reserve-scene__ring--three {
+  width: 138px;
+  height: 138px;
+  margin: -69px;
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border-subtle));
+  animation-name: reserve-ring-three;
+  animation-duration: 3.6s;
+  animation-delay: 0.4s;
+}
+
+.reserve-scene__cube {
+  position: absolute;
+  left: 90px;
+  top: 50px;
+  width: 60px;
+  height: 60px;
+  transform-style: preserve-3d;
+  animation: reserve-cube-float 3.2s ease-in-out 1 both;
+  animation-play-state: paused;
+}
+
+.reserve-scene__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent-hover);
+  border-radius: 6px;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--on-accent) 9%, transparent);
+  backface-visibility: hidden;
+}
+
+.reserve-scene__face--front {
+  transform: translateZ(30px);
+}
+
+.reserve-scene__face--back {
+  transform: rotateY(180deg) translateZ(30px);
+}
+
+.reserve-scene__face--left {
+  transform: rotateY(-90deg) translateZ(30px);
+  background: var(--accent-hover);
+}
+
+.reserve-scene__face--right {
+  transform: rotateY(90deg) translateZ(30px);
+  background: var(--accent-hover);
+}
+
+.reserve-scene__face--top {
+  transform: rotateX(90deg) translateZ(30px);
+  background: color-mix(in srgb, var(--accent) 72%, var(--surface));
+}
+
+.reserve-scene__face--bottom {
+  transform: rotateX(-90deg) translateZ(30px);
+  background: var(--accent-hover);
+}
+
+.reserve-scene__face svg {
+  width: 30px;
+  height: 30px;
+  stroke: var(--on-accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.continuity-scene--reserve[data-running="true"] .reserve-scene__ring,
+.continuity-scene--reserve[data-running="true"] .reserve-scene__cube {
+  animation-play-state: running;
+}
+
+@keyframes reserve-ring-one {
+  from {
+    transform: rotateX(68deg) rotateZ(-20deg);
+  }
+  to {
+    transform: rotateX(68deg) rotateZ(55deg);
+  }
+}
+
+@keyframes reserve-ring-two {
+  from {
+    transform: rotateY(67deg) rotateZ(25deg);
+  }
+  to {
+    transform: rotateY(67deg) rotateZ(-40deg);
+  }
+}
+
+@keyframes reserve-ring-three {
+  from {
+    transform: rotateX(35deg) rotateY(55deg) rotateZ(-20deg);
+  }
+  to {
+    transform: rotateX(35deg) rotateY(55deg) rotateZ(50deg);
+  }
+}
+
+@keyframes reserve-cube-float {
+  0% {
+    translate: 0 3px;
+  }
+  60% {
+    translate: 0 -4px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@container (max-width: 260px) {
+  .continuity-scene--reserve .continuity-scene__orbit {
+    scale: 0.8;
+  }
+}

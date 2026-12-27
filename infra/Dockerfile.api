@@ -1,0 +1,20 @@
+ARG NODE_IMAGE=node:24.21.0-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6
+FROM ${NODE_IMAGE} AS build
+ARG NODE_IMAGE
+RUN test "$NODE_IMAGE" = "node:24.21.0-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6" && node -e "if(process.version!=='v24.21.0')process.exit(1)"
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY . .
+RUN npm exec --yes --package=pnpm@10.34.5 -- pnpm install --frozen-lockfile --ignore-scripts
+RUN node node_modules/tsx/dist/cli.mjs scripts/database-generate.ts
+RUN node node_modules/typescript/bin/tsc --noEmit
+FROM ${NODE_IMAGE} AS runtime
+ARG NODE_IMAGE
+RUN test "$NODE_IMAGE" = "node:24.21.0-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6" && node -e "if(process.version!=='v24.21.0')process.exit(1)"
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build --chown=node:node /app /app
+RUN mkdir -p /work/customer-artifacts && chown node:node /work /work/customer-artifacts
+USER node
+EXPOSE 4310
+CMD ["node", "--import", "tsx", "apps/api/src/index.ts"]

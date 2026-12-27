@@ -1,0 +1,15 @@
+{
+  "name": "@exitbond/crypto",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./recovery-package": "./src/recovery-package.ts",
+    "./recovery-report": "./src/recovery-report.ts",
+    "./recovery-checkpoint": "./src/recovery-checkpoint.ts"
+  },
+  "dependencies": {
+    "age-encryption": "0.3.1",
+    "@aws-sdk/client-kms": "3.1136.0"
+  }
+}

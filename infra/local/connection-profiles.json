@@ -1,0 +1,6 @@
+{
+  "privateNetworks": {
+    "bookstack_fixture": { "exactOrigin": "http://127.0.0.1:6875", "addresses": ["127.0.0.1"] }
+  },
+  "localArtifactRoots": { "customer_fixture": ".local/customer-artifacts" }
+}

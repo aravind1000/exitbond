@@ -1,0 +1,125 @@
+.theme-control {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.theme-toggle__icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+
+.theme-toggle__icon svg {
+  grid-area: 1 / 1;
+  width: 22px;
+  height: 22px;
+}
+
+.theme-toggle[data-animating] .theme-toggle__icon svg {
+  transition:
+    opacity 220ms ease,
+    transform 240ms ease;
+}
+
+.theme-toggle__sun {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.7);
+}
+
+.theme-toggle__moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* The nonce-authorized bootstrap sets this before first paint. Icon appearance
+   must not depend on React's initial light-mode state on each route mount. */
+html[data-theme="dark"] .theme-toggle__sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+html[data-theme="dark"] .theme-toggle__moon {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.7);
+}
+
+.theme-toggle:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.theme-toggle:disabled {
+  /* Hydration must not briefly paint the global disabled-control background. */
+  background: transparent;
+  color: var(--text-primary);
+  cursor: default;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .theme-toggle__sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+  html:not([data-theme]) .theme-toggle__moon {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.7);
+  }
+}
+
+/* Only a deliberate control click adds this attribute. Color properties change
+   briefly across the page while existing 3D transforms keep their own timing. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme-changing]
+    :where(
+      body,
+      body
+        :not(
+          .continuity-scene,
+          .continuity-scene *,
+          .feature-art,
+          .feature-art *,
+          .theme-toggle__icon,
+          .theme-toggle__icon *
+        )
+    ) {
+    transition-property: color, background-color, border-color;
+    transition-duration: 240ms;
+    transition-timing-function: ease;
+  }
+
+  html[data-theme-changing] :where(.button, .workspace button:not([class])) {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 240ms, 240ms, 240ms, var(--motion-fast);
+  }
+
+  html[data-theme-changing] .feature-card {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 240ms, 240ms, 240ms, var(--motion-fast);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle[data-animating] .theme-toggle__icon svg {
+    transition: none;
+  }
+}

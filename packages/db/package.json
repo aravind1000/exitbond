@@ -1,0 +1,10 @@
+{
+  "name": "@exitbond/db",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "generate": "prisma generate --config prisma.config.ts",
+    "migrate": "prisma migrate deploy --config prisma.config.ts"
+  }
+}

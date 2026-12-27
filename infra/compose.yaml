@@ -1,0 +1,190 @@
+name: exitbond-local
+services:
+  postgres:
+    image: ${EXITBOND_POSTGRES_IMAGE:?Supply reviewed PostgreSQL17 image digest}
+    env_file: ../.local/compose/postgres.env
+    ports: [127.0.0.1:55439:5432]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./local/postgres-init.sql:/docker-entrypoint-initdb.d/10-exitbond.sql:ro
+      - ../.local/compose/secrets:/run/exitbond-secrets:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U exitbond_migrator -d exitbond_local]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [local]
+    mem_limit: 1g
+    cpus: 1
+  redis:
+    image: ${EXITBOND_REDIS_IMAGE:?Supply reviewed Redis image digest}
+    command: [redis-server, /run/config/redis.conf]
+    volumes:
+      - redis:/data
+      - ../.local/compose/redis.conf:/run/config/redis.conf:ro
+    networks: [local]
+    mem_limit: 256m
+    cpus: 0.5
+  minio:
+    image: ${EXITBOND_MINIO_IMAGE:?Supply reviewed development MinIO image digest}
+    command: [server, /data, --console-address, ':9001']
+    env_file: ../.local/compose/minio.env
+    ports: [127.0.0.1:9000:9000, 127.0.0.1:9001:9001]
+    volumes: [minio:/data]
+    networks: [local]
+    mem_limit: 512m
+    cpus: 0.5
+  mailpit:
+    image: ${EXITBOND_MAILPIT_IMAGE:?Supply reviewed Mailpit1.31.2 image digest}
+    ports: [127.0.0.1:8025:8025, 127.0.0.1:1025:1025]
+    environment:
+      MP_MAX_MESSAGES: '1000'
+      MP_SMTP_AUTH_ACCEPT_ANY: '0'
+      MP_SMTP_AUTH_ALLOW_INSECURE: '0'
+    networks: [local]
+    mem_limit: 128m
+    cpus: 0.5
+  keycloak:
+    image: ${EXITBOND_KEYCLOAK_IMAGE:?Supply reviewed Keycloak26.7.4 image digest}
+    command: [start-dev, --http-port=8180, --import-realm]
+    env_file: ../.local/compose/keycloak.env
+    ports: [127.0.0.1:8180:8180]
+    volumes:
+      - ../.local/compose/exitbond-local-realm.json:/opt/keycloak/data/import/exitbond-local-realm.json:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks:
+      local: {ipv4_address: 172.29.50.11}
+    mem_limit: 1g
+    cpus: 1
+  bookstack-db:
+    image: ${EXITBOND_MARIADB_IMAGE:?Supply reviewed MariaDB11.4 image digest}
+    env_file: ../.local/compose/bookstack-db.env
+    volumes: [bookstack-db:/var/lib/mysql]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [local]
+    mem_limit: 768m
+    cpus: 1
+  bookstack:
+    image: ${EXITBOND_BOOKSTACK_IMAGE:?Supply reviewed BookStack26.05.5 image digest}
+    env_file: ../.local/compose/bookstack.env
+    ports: [127.0.0.1:6875:80]
+    volumes:
+      - bookstack:/config
+      - ./bookstack/bootstrap.php:/opt/exitbond/bootstrap.php:ro
+      - ../.local/compose/bookstack-generated:/opt/exitbond/generated
+    depends_on:
+      bookstack-db: {condition: service_healthy}
+    networks:
+      local: {ipv4_address: 172.29.50.10}
+    mem_limit: 1g
+    cpus: 1
+  anvil:
+    image: ${EXITBOND_FOUNDRY_IMAGE:?Supply reviewed Foundry1.8.3 image digest}
+    entrypoint: [anvil]
+    command: [--host, 0.0.0.0, --port, '8545', --chain-id, '31337', --silent]
+    ports: [127.0.0.1:8545:8545]
+    networks: [local]
+    mem_limit: 256m
+    cpus: 0.5
+  migrate:
+    image: ${EXITBOND_API_IMAGE:?Build and supply the local API image digest}
+    command: [node, --import, tsx, scripts/database-migrate.ts]
+    env_file: ../.local/compose/migrate.env
+    environment:
+      MIGRATE_THROUGH: ${EXITBOND_MIGRATE_THROUGH:?Select exact reviewed migration boundary}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [local]
+    restart: 'no'
+    read_only: true
+    tmpfs: [/tmp:size=64m,mode=1777]
+    mem_limit: 768m
+    cpus: 1
+  api:
+    image: ${EXITBOND_API_IMAGE:?Build and supply the local API image digest}
+    env_file: ../.local/compose/api.env
+    environment:
+      APP_ENV: development
+      HOST: 0.0.0.0
+      PORT: '4310'
+      WEB_ORIGIN: http://localhost:4311
+      OIDC_ISSUER: http://keycloak.localhost:8180/realms/exitbond-local
+      OIDC_CLIENT_ID: exitbond-web
+      OIDC_REDIRECT_URI: http://localhost:4311/auth/callback
+      LOCAL_CREDENTIAL_VAULT: 'true'
+      LOCAL_INVITATION_DELIVERY: 'true'
+      CONNECTION_PROFILES_FILE: /run/config/connection-profiles.json
+    extra_hosts: [keycloak.localhost:172.29.50.11]
+    ports: [127.0.0.1:4310:4310]
+    volumes:
+      - ../.local/compose/vault:/app/.local:ro
+      - ../.local/compose/connection-profiles.json:/run/config/connection-profiles.json:ro
+      - customer-artifacts:/work/customer-artifacts
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      keycloak: {condition: service_started}
+    networks: [local]
+    read_only: true
+    tmpfs: [/tmp:size=64m,mode=1777]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 768m
+    cpus: 1
+  web:
+    image: ${EXITBOND_WEB_IMAGE:?Build and supply the local standalone web image digest}
+    environment:
+      PORT: '4311'
+      HOSTNAME: 0.0.0.0
+      PUBLIC_ORIGIN: http://localhost:4311
+      EXITBOND_API_ORIGIN: http://api:4310
+    ports: [127.0.0.1:4311:4311]
+    depends_on: [api]
+    networks: [local]
+    read_only: true
+    tmpfs: [/tmp:size=64m,mode=1777]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 1
+  worker:
+    image: ${EXITBOND_API_IMAGE:?Build and supply the local worker-compatible image digest}
+    command: [node, --import, tsx, apps/worker/src/index.ts]
+    env_file: ../.local/compose/worker.env
+    environment:
+      APP_ENV: development
+      LOCAL_CREDENTIAL_VAULT: 'true'
+      LOCAL_INVITATION_DELIVERY: 'true'
+      CONNECTION_PROFILES_FILE: /run/config/connection-profiles.json
+      ENCRYPTED_RECOVERY_WORK_ROOT: /work/customer-artifacts
+    volumes:
+      - ../.local/compose/vault:/app/.local:ro
+      - ../.local/compose/connection-profiles.json:/run/config/connection-profiles.json:ro
+      - customer-artifacts:/work/customer-artifacts
+    network_mode: service:mailpit
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+      mailpit: {condition: service_started}
+    read_only: true
+    tmpfs: [/tmp:size=64m,mode=1777]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 1
+networks:
+  local:
+    internal: true
+    ipam:
+      config: [{subnet: 172.29.50.0/24}]
+volumes:
+  postgres:
+  redis:
+  minio:
+  bookstack-db:
+  bookstack:
+  customer-artifacts:

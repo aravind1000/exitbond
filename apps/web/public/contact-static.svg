@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="240" viewBox="0 0 340 240" fill="none">
+  <title>Envelope with two offset message tiles</title>
+  <style>
+    .shadow { fill: #8f5d48; opacity: .09; }
+    .rear-tile { fill: #f4f1ec; stroke: #d6bcad; }
+    .front-tile { fill: #fff; stroke: #d6bcad; }
+    .tile-mark { fill: #f3d7c9; stroke: #d6a68f; }
+    .depth { fill: #e7cec0; stroke: #b98169; }
+    .back { fill: #fff; stroke: #b98169; }
+    .flap { fill: #f4d9cd; }
+    .front { fill: #fff9f3; }
+    .crease { stroke: #d5ad9b; }
+    .seal { fill: #b84e39; }
+    @media (prefers-color-scheme: dark) {
+      .shadow { fill: #f39b80; opacity: .12; }
+      .rear-tile { fill: #35302b; stroke: #8e7365; }
+      .front-tile { fill: #413b35; stroke: #8e7365; }
+      .tile-mark { fill: #704c3e; stroke: #b8846f; }
+      .depth { fill: #5a3b31; stroke: #d28b73; }
+      .back { fill: #413b35; stroke: #d28b73; }
+      .flap { fill: #674538; }
+      .front { fill: #514840; }
+      .crease { stroke: #a77b69; }
+      .seal { fill: #f39b80; }
+    }
+  </style>
+
+  <ellipse class="shadow" cx="174" cy="215" rx="106" ry="14"/>
+  <g transform="rotate(-9 159 71)">
+    <rect class="rear-tile" x="103" y="35" width="112" height="72" rx="9" stroke-width="2"/>
+    <rect class="tile-mark" x="116" y="47" width="14" height="14" rx="3"/>
+  </g>
+  <g transform="rotate(8 217 65)">
+    <rect class="front-tile" x="162" y="29" width="110" height="72" rx="9" stroke-width="2"/>
+    <rect class="tile-mark" x="175" y="41" width="14" height="14" rx="3"/>
+  </g>
+
+  <rect class="depth" x="82" y="106" width="190" height="110" rx="10" stroke-width="2"/>
+  <rect class="back" x="75" y="99" width="190" height="110" rx="10" stroke-width="2"/>
+  <path class="flap" d="M76 100h188l-94 64z"/>
+  <path class="front" d="M76 126 170 184l94-58v82H76z"/>
+  <path class="crease" d="m76 126 94 58 94-58" stroke-width="2" stroke-linejoin="round"/>
+  <rect class="seal" x="162" y="175" width="16" height="16" rx="3" transform="rotate(45 170 183)"/>
+</svg>

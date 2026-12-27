@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client"
+  output = "../generated"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subject   String @unique
+  email     String
+  disabled  Boolean @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@map("users")
+}
+model Organization {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  kind      String
+  createdBy String @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  revision  Int @default(1)
+  @@map("organizations")
+}
+model Membership {
+  organizationId String @map("organization_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  role String
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  @@id([organizationId, userId])
+  @@map("memberships")
+}
+model Agreement {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorId String @map("vendor_id") @db.Uuid
+  customerId String @map("customer_id") @db.Uuid
+  service String
+  protectedAccount String @map("protected_account")
+  terms Json
+  termsDigest String @map("terms_digest")
+  version Int @default(1)
+  acceptance String @default("DRAFT")
+  financialStatus String @default("UNFUNDED") @map("financial_status")
+  reserveCap Decimal @map("reserve_cap") @db.Decimal(78,0)
+  finalizedAllocation Decimal @default(0) @map("finalized_allocation") @db.Decimal(78,0)
+  recoveryStatus String @default("NOT_RUN") @map("recovery_status")
+  coverageStart DateTime @map("coverage_start") @db.Timestamptz
+  coverageEnd DateTime @map("coverage_end") @db.Timestamptz
+  noticeDeadline DateTime @map("notice_deadline") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  revision Int @default(1)
+  @@map("agreements")
+}
+model RecoveryJob {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agreementId String @map("agreement_id") @db.Uuid
+  requestedBy String @map("requested_by") @db.Uuid
+  state String @default("QUEUED")
+  attempts Int @default(0)
+  errorCode String? @map("error_code")
+  leaseUntil DateTime? @map("lease_until") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+  @@map("recovery_jobs")
+}
+model Snapshot {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agreementId String @map("agreement_id") @db.Uuid
+  jobId String @unique @map("job_id") @db.Uuid
+  state String
+  manifestDigest String? @map("manifest_digest")
+  storageKey String? @map("storage_key")
+  objectCount Int? @map("object_count")
+  report Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@map("snapshots")
+}
+model OutboxEvent {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  eventType String @map("event_type")
+  aggregateId String @map("aggregate_id") @db.Uuid
+  payload Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  dispatchedAt DateTime? @map("dispatched_at") @db.Timestamptz
+  attempts Int @default(0)
+  @@map("outbox_events")
+}

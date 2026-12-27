@@ -1,0 +1,168 @@
+.continuity-scene.continuity-scene--contact {
+  width: 100%;
+  max-width: 340px;
+  height: 232px;
+  min-height: 232px;
+  margin-inline: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.continuity-scene--contact .continuity-scene__stage {
+  perspective: 700px;
+  perspective-origin: 50% 45%;
+}
+
+.continuity-scene--contact .continuity-scene__orbit {
+  width: 280px;
+  height: 180px;
+  left: 50%;
+  top: 49%;
+  translate: -50% -50%;
+  scale: 1;
+}
+
+.contact-scene__world {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(10deg) rotateY(-18deg);
+  transform-style: preserve-3d;
+}
+
+.contact-scene__tile {
+  position: absolute;
+  left: 106px;
+  top: 17px;
+  width: 105px;
+  height: 70px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border-subtle));
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 7px 10px 18px #33261918;
+  animation-duration: 3.2s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+  animation-play-state: paused;
+}
+
+.contact-scene__tile span {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.contact-scene__tile--rear {
+  background: var(--surface-muted);
+  animation-name: contact-tile-rear;
+}
+
+.contact-scene__tile--front {
+  animation-name: contact-tile-front;
+  animation-duration: 3.4s;
+  animation-delay: 0.2s;
+}
+
+.contact-scene__envelope {
+  position: absolute;
+  left: 42px;
+  top: 67px;
+  width: 192px;
+  height: 110px;
+  transform-style: preserve-3d;
+  animation: contact-envelope-settle 3.5s ease-out 1 both;
+  animation-play-state: paused;
+}
+
+.contact-scene__envelope::before {
+  content: "";
+  position: absolute;
+  inset: 5px -5px -5px 5px;
+  border: 1px solid var(--border-interactive);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  transform: translateZ(-8px);
+}
+
+.contact-scene__envelope-back,
+.contact-scene__envelope-flap,
+.contact-scene__envelope-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+}
+
+.contact-scene__envelope-back {
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border-interactive));
+  background: var(--surface);
+  box-shadow: 8px 14px 25px #33261920;
+}
+
+.contact-scene__envelope-flap {
+  clip-path: polygon(0 0, 100% 0, 50% 59%);
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  transform: translateZ(2px);
+}
+
+.contact-scene__envelope-front {
+  clip-path: polygon(0 24%, 50% 69%, 100% 24%, 100% 100%, 0 100%);
+  background: linear-gradient(145deg, var(--surface), var(--surface-muted));
+  transform: translateZ(4px);
+}
+
+.contact-scene__envelope-seal {
+  position: absolute;
+  left: calc(50% - 9px);
+  top: 64px;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--accent);
+  transform: translateZ(6px) rotate(45deg);
+}
+
+.continuity-scene--contact[data-running="true"] .contact-scene__tile,
+.continuity-scene--contact[data-running="true"] .contact-scene__envelope {
+  animation-play-state: running;
+}
+
+@keyframes contact-tile-rear {
+  from {
+    transform: translate3d(-29px, 0, -30px) rotate(-5deg);
+  }
+  to {
+    transform: translate3d(-35px, -27px, -30px) rotate(-9deg);
+  }
+}
+
+@keyframes contact-tile-front {
+  from {
+    transform: translate3d(15px, 8px, -10px) rotate(3deg);
+  }
+  to {
+    transform: translate3d(32px, -17px, -10px) rotate(8deg);
+  }
+}
+
+@keyframes contact-envelope-settle {
+  from {
+    transform: translate3d(0, 10px, 15px) rotate(-2deg);
+  }
+  to {
+    transform: translate3d(0, 0, 15px) rotate(0deg);
+  }
+}
+
+@container (max-width: 300px) {
+  .continuity-scene--contact .continuity-scene__orbit {
+    scale: 0.82;
+  }
+}

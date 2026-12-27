@@ -1,0 +1,2 @@
+// Static, nonce-authorized presentation bootstrap. Never interpolate request or user data.
+export const appearanceScript = `(function(){var p='system';try{var v=localStorage.getItem('exitbond:appearance');if(v==='dark'||v==='light')p=v;}catch(e){}var d=document.documentElement;d.dataset.ui='ready';d.dataset.appearance=p;d.dataset.theme=p==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;})();`;

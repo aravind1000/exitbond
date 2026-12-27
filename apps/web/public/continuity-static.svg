@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="480" viewBox="0 0 560 480" fill="none">
+  <title>Three connected isometric blocks</title>
+  <style>
+    .ground { fill: #8f5d48; opacity: .1; }
+    .tube-shadow { stroke: #cbb0a2; }
+    .tube { stroke: #ebc2ad; }
+    .tube-core { stroke: #fff8f1; }
+    .outer-top { fill: #fff9f3; }
+    .outer-left { fill: #f0dfd3; }
+    .outer-right { fill: #e7d0c1; }
+    .outer-edge { stroke: #c9aa99; }
+    .center-top { fill: #f2aa90; }
+    .center-left { fill: #df8066; }
+    .center-right { fill: #b84e39; }
+    .center-edge { stroke: #9d3b2a; }
+    .outer-mark { stroke: #a77560; }
+    .center-mark { stroke: #fff7ef; }
+    .center-mark-fill { fill: #fff7ef; }
+    @media (prefers-color-scheme: dark) {
+      .ground { fill: #f39b80; opacity: .13; }
+      .tube-shadow { stroke: #322923; }
+      .tube { stroke: #805545; }
+      .tube-core { stroke: #b8846f; }
+      .outer-top { fill: #514840; }
+      .outer-left { fill: #413b35; }
+      .outer-right { fill: #302c28; }
+      .outer-edge { stroke: #8e7c6e; }
+      .center-top { fill: #f39b80; }
+      .center-left { fill: #bf6d59; }
+      .center-right { fill: #934b3b; }
+      .center-edge { stroke: #f39b80; }
+      .outer-mark { stroke: #d2b2a0; }
+      .center-mark { stroke: #fff2e9; }
+      .center-mark-fill { fill: #fff2e9; }
+    }
+  </style>
+
+  <ellipse class="ground" cx="280" cy="377" rx="210" ry="33"/>
+
+  <!-- Equal-size blocks form one ascending diagonal, as in the moving scene. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path class="tube-shadow" d="M188 269 242 207" stroke-width="19"/>
+    <path class="tube" d="M188 269 242 207" stroke-width="14"/>
+    <path class="tube-core" d="M188 269 242 207" stroke-width="3"/>
+    <path class="tube-shadow" d="M318 207 372 145" stroke-width="19"/>
+    <path class="tube" d="M318 207 372 145" stroke-width="14"/>
+    <path class="tube-core" d="M318 207 372 145" stroke-width="3"/>
+  </g>
+
+  <!-- Lower-left block: two linked shapes. -->
+  <g stroke-width="2" stroke-linejoin="round">
+    <path class="outer-top outer-edge" d="m150 220 52 28-52 28-52-28z"/>
+    <path class="outer-left outer-edge" d="m98 248 52 28v68l-52-28z"/>
+    <path class="outer-right outer-edge" d="m150 276 52-28v68l-52 28z"/>
+  </g>
+  <g class="outer-mark" fill="none" stroke-width="3.5" stroke-linecap="round">
+    <path d="m112 278 10 6c4 2 7 6 7 10s-3 6-7 4l-10-6c-4-2-7-6-7-10s3-6 7-4z"/>
+    <path d="m128 287 10 6c4 2 7 6 7 10s-3 6-7 4l-10-6c-4-2-7-6-7-10s3-6 7-4z"/>
+  </g>
+
+  <!-- Middle block: coral lock motif. -->
+  <g stroke-width="2" stroke-linejoin="round">
+    <path class="center-top center-edge" d="m280 158 52 28-52 28-52-28z"/>
+    <path class="center-left center-edge" d="m228 186 52 28v68l-52-28z"/>
+    <path class="center-right center-edge" d="m280 214 52-28v68l-52 28z"/>
+  </g>
+  <g class="center-mark" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M296 231v-5c0-5 4-11 9-14s9-2 9 3v5"/>
+    <path d="m294 233 22-12v22l-22 12z"/>
+  </g>
+  <circle class="center-mark-fill" cx="305" cy="238" r="2.5"/>
+
+  <!-- Upper-right block: stacked data layers. -->
+  <g stroke-width="2" stroke-linejoin="round">
+    <path class="outer-top outer-edge" d="m410 96 52 28-52 28-52-28z"/>
+    <path class="outer-left outer-edge" d="m358 124 52 28v68l-52-28z"/>
+    <path class="outer-right outer-edge" d="m410 152 52-28v68l-52 28z"/>
+  </g>
+  <g class="outer-mark" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m420 166 30-16m-30 27 30-16m-30 27 30-16"/>
+    <path d="m370 150 8 4m-8 11 8 4m-8 11 8 4" stroke-width="4"/>
+  </g>
+</svg>

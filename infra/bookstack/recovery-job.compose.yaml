@@ -1,0 +1,19 @@
+name: exitbond-independent-recovery-drill
+services:
+  recovery-drill:
+    image: ${EXITBOND_RECOVERY_RUNNER_IMAGE:?Set a reviewed immutable image digest containing the standalone recovery bundle}
+    user: "10000:10000"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 64
+    tmpfs: [/tmp:size=32m,noexec,nosuid,nodev]
+    volumes:
+      - ${EXITBOND_CUSTOMER_PACKAGE:?Choose the customer-held package directory}:/customer/package:ro
+      - ${EXITBOND_CUSTOMER_IDENTITY:?Choose the customer-held age identity file}:/customer/identity.txt:ro
+      - ${EXITBOND_CUSTOMER_REPORT_DIRECTORY:?Choose a new customer report output directory}:/customer/reports
+    command: [node, /app/exitbond-recovery.mjs, drill, --package, /customer/package, --identity, /customer/identity.txt, --digest, "${EXITBOND_CUSTOMER_MANIFEST_DIGEST:?Supply independently retained SHA256}", --out, /customer/reports/report.json]
+    restart: "no"

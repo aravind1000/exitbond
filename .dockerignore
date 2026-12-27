@@ -1,0 +1,21 @@
+node_modules
+**/node_modules
+**/.next
+**/dist
+.local
+.git
+.env
+.env.*
+!.env.example
+test-evidence
+test-results
+playwright-report
+**/.terraform
+**/*.tfstate*
+contracts/out
+contracts/cache
+
+# Source fixture credentials, customer-held keys and recovery artifacts are not image inputs.
+# Keep these exact roots after any negation rules. Prisma packages/db/generated is separate.
+infra/bookstack/generated
+contracts/broadcast

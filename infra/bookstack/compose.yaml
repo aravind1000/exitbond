@@ -1,0 +1,53 @@
+name: exitbond-bookstack-fixture
+services:
+  bookstack-db:
+    image: ${EXITBOND_FIXTURE_MARIADB_IMAGE:?Set a verified MariaDB 11.4 image digest}
+    environment:
+      MARIADB_DATABASE: exitbond_bookstack_fixture
+      MARIADB_USER: exitbond_fixture
+      MARIADB_PASSWORD: ${EXITBOND_FIXTURE_DB_PASSWORD:?Generate a dedicated fixture password}
+      MARIADB_ROOT_PASSWORD: ${EXITBOND_FIXTURE_DB_ROOT_PASSWORD:?Generate a separate root fixture password}
+    volumes: [bookstack-db:/var/lib/mysql]
+    networks: [fixture]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 768m
+    cpus: 1.0
+  bookstack:
+    image: ${EXITBOND_FIXTURE_BOOKSTACK_IMAGE:?Set a verified BookStack v26.05.5 image digest}
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Etc/UTC
+      APP_URL: http://127.0.0.1:6875
+      APP_KEY: ${EXITBOND_FIXTURE_APP_KEY:?Generate a unique Laravel application key}
+      DB_HOST: bookstack-db
+      DB_PORT: "3306"
+      DB_DATABASE: exitbond_bookstack_fixture
+      DB_USERNAME: exitbond_fixture
+      DB_PASSWORD: ${EXITBOND_FIXTURE_DB_PASSWORD:?Missing fixture password}
+      STORAGE_TYPE: local_secure_restricted
+      API_REQUESTS_PER_MIN: "10000"
+      MAIL_DRIVER: log
+      EXITBOND_FIXTURE: "1"
+    ports: [127.0.0.1:6875:80]
+    volumes:
+      - bookstack-config:/config
+      - ./bootstrap.php:/opt/exitbond/bootstrap.php:ro
+      - ./generated:/opt/exitbond/generated
+    networks: [fixture]
+    depends_on:
+      bookstack-db: { condition: service_healthy }
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 200
+    security_opt: [no-new-privileges:true]
+networks:
+  fixture:
+    internal: true
+volumes:
+  bookstack-db:
+  bookstack-config:

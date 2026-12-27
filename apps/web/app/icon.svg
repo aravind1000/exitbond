@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>ExitBond</title>
+  <rect width="64" height="64" rx="15" fill="#b84e39"/>
+  <g fill="#fcfbf8">
+    <path d="M14 31 23 27v23l-9 4Z"/>
+    <path d="m27 22 9-4v28l-9 4Z"/>
+    <path d="m40 13 9-4v33l-9 4Z"/>
+  </g>
+</svg>

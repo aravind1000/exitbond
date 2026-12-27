@@ -1,0 +1,175 @@
+.console-shell > .workspace-navigation {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  color: var(--navigation-text);
+  overflow-y: auto;
+}
+
+.workspace-navigation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.workspace-navigation-label {
+  padding-left: 15px;
+}
+
+.workspace-navigation-close,
+.workspace-navigation-trigger {
+  display: none;
+}
+
+.console-top-context,
+.console-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.console-top-context strong {
+  display: none;
+}
+
+.console-top-actions .account-email {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.auth-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (max-width: 800px) {
+  .console-shell > .workspace-navigation:not(:modal) {
+    display: none;
+  }
+
+  .console-shell > .workspace-navigation:modal {
+    position: fixed;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(360px, calc(100vw - 24px));
+    max-width: none;
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    padding: 24px 16px;
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0 12px 12px 0;
+    background: var(--navigation-background);
+    color: var(--navigation-text);
+    box-shadow: 16px 0 48px rgb(0 0 0 / 18%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .workspace-navigation::backdrop {
+    background: var(--overlay);
+  }
+
+  .workspace-navigation-close,
+  .workspace-navigation-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--border-interactive);
+    border-radius: 8px;
+    background: var(--surface, #fff);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .workspace-navigation-close {
+    font-size: 24px;
+    line-height: 1;
+    color: var(--navigation-text);
+    background: var(--navigation-background);
+  }
+
+  .workspace-navigation-trigger {
+    gap: 8px;
+    padding: 0 12px;
+    font: inherit;
+  }
+
+  .console-top {
+    height: auto;
+    min-height: 76px;
+    padding: 12px 16px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .console-top-context {
+    display: grid;
+    gap: 2px;
+  }
+
+  .console-top-context strong {
+    display: block;
+    font-size: 14px;
+  }
+
+  .console-top-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .console-top-actions .account-email {
+    max-width: min(100%, 28ch);
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    font-size: 12px;
+  }
+
+  .workspace-navigation .sidebar-bottom {
+    display: grid;
+  }
+
+  .workspace-navigation nav {
+    display: grid;
+    overflow: visible;
+  }
+
+  .workspace-navigation nav button {
+    min-height: 44px;
+    white-space: normal;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 440px) {
+  .console-top-context,
+  .console-top-actions {
+    width: 100%;
+  }
+
+  .console-top-actions {
+    justify-content: space-between;
+  }
+
+  .console-top-actions .account-email {
+    flex: 1 1 100%;
+    max-width: none;
+    text-align: left;
+  }
+}
